@@ -98,7 +98,7 @@ jobs:
           java -Xmx10g -jar sieve-cli/target/sieve-cli-0.1.0-SNAPSHOT.jar "${ARGS[@]}"
       - name: "TEMP: vessel report"
         if: always()
-        run: python3 tmp/vessel_report.py snapshot || true
+        run: python3 tmp/vessel_report.py snapshot || true; python3 tmp/vessel_probe.py snapshot || true
       - name: Summarize
         if: always()
         run: |
