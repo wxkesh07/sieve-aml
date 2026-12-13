@@ -5,6 +5,7 @@ import dev.sieve.cli.snapshot.EnforcementStep;
 import dev.sieve.cli.snapshot.FetchedSource;
 import dev.sieve.cli.snapshot.NewsStep;
 import dev.sieve.cli.snapshot.SnapshotFetcher;
+import dev.sieve.cli.snapshot.VesselTypes;
 import dev.sieve.cli.snapshot.SnapshotWriter;
 import dev.sieve.cli.snapshot.WikidataStep;
 import dev.sieve.core.geo.CountryNormalizer;
@@ -109,6 +110,7 @@ public class SnapshotCommand implements Callable<Integer> {
         if (carryOverFrom != null && !carryOverFrom.isBlank()) {
             fetched = CarryOver.from(carryOverFrom).apply(fetched, Instant.now());
         }
+        fetched = VesselTypes.apply(fetched);
 
         SnapshotWriter writer =
                 new SnapshotWriter(

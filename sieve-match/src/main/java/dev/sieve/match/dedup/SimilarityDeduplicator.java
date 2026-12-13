@@ -568,6 +568,19 @@ public final class SimilarityDeduplicator implements EntityDeduplicator {
             return PairEvidence.NONE;
         }
 
+        // An IMO number stays with a ship for life while its name changes with each owner, so
+        // two vessel records with one IMO number are one ship whatever they are called now
+        if (identifierMatch
+                && a.entityType() == EntityType.VESSEL
+                && b.entityType() == EntityType.VESSEL
+                && sharesIdentifier(profileA, profileB, IdentifierType.IMO_NUMBER)) {
+            double nameSim =
+                    bestNameSimilarity(profileA, profileB, 0.0, true, tokenSimilarities);
+            return new PairEvidence(
+                    Math.max(nameSim, config.mergeThreshold()) + config.identifierMatchWeight(),
+                    true);
+        }
+
         double required;
         if (identifierMatch) {
             required = MIN_NAME_SIMILARITY_WITH_IDENTIFIER;
@@ -845,6 +858,20 @@ public final class SimilarityDeduplicator implements EntityDeduplicator {
         return false;
     }
 
+    private static boolean sharesIdentifier(Profile a, Profile b, IdentifierType type) {
+        for (IdentifierKey idA : a.identifiers()) {
+            if (idA.type() != type) {
+                continue;
+            }
+            for (IdentifierKey idB : b.identifiers()) {
+                if (idB.type() == type && idA.value().equals(idB.value())) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     private static String normalizeIdentifierValue(String value) {
         return NON_ALPHANUMERIC.matcher(value).replaceAll("").toUpperCase(Locale.ROOT);
     }
@@ -959,6 +986,10 @@ public final class SimilarityDeduplicator implements EntityDeduplicator {
             List<IdentifierKey> identifiers = new ArrayList<>();
             for (Identifier identifier : entity.identifiers()) {
                 String value = normalizeIdentifierValue(identifier.value());
+                if (identifier.type() == IdentifierType.IMO_NUMBER && value.startsWith("IMO")) {
+                    // Lists write both 9058713 and IMO 9058713
+                    value = value.substring(3);
+                }
                 if (!value.isEmpty()) {
                     identifiers.add(
                             new IdentifierKey(

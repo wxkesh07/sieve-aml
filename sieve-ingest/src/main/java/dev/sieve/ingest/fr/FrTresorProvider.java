@@ -92,8 +92,12 @@ public final class FrTresorProvider extends AbstractListProvider {
         if (familyName == null) return null;
 
         String typeStr = stringVal(entry, "Nature");
-        EntityType entityType = typeStr != null && typeStr.toLowerCase().contains("physique")
-                ? EntityType.INDIVIDUAL : EntityType.ENTITY;
+        String nature = typeStr == null ? "" : typeStr.toLowerCase();
+        // The register names ships "Navire"; anything else that is not a person is an entity
+        EntityType entityType = nature.contains("physique") ? EntityType.INDIVIDUAL
+                : nature.contains("navire") ? EntityType.VESSEL
+                : nature.contains("aéronef") || nature.contains("aeronef") ? EntityType.AIRCRAFT
+                : EntityType.ENTITY;
 
         // Extract typed fields from RegistreDetail[]
         String givenName = null;
