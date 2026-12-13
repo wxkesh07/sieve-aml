@@ -1,0 +1,26 @@
+name: TEMP probe
+on:
+  push:
+    branches: [tmp-vessel-probe-5uozsg]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Monaco natures
+        run: |
+          curl -sSL --retry 3 https://geldefonds.gouv.mc/directdownload/sanctions.json -o mc.json || true
+          echo "MCPROBE natures"; jq -r '.. | objects | select(has("nature")) | .nature' mc.json | sort | uniq -c
+          echo "MCPROBE avax"; jq -c '.. | objects | select(has("nom")) | select(.nom|test("AVAX";"i"))' mc.json | cut -c1-1500
+      - name: Swiss object types
+        run: |
+          for i in 1 2 3; do curl -sSL 'https://www.sesam.search.admin.ch/sesam-search-web/pages/downloadXmlGesamtliste.xhtml?lang=en&action=downloadXmlGesamtlisteAction' -o ch.xml && break; done
+          ls -la ch.xml
+          echo "CHPROBE"; grep -o '<object[^>]*>' ch.xml | sed 's/ssid="[^"]*"//' | sort | uniq -c
+          grep -o '<target [^>]*>' ch.xml | head -2
+          python3 - <<'PY'
+          import re
+          s=open('ch.xml',encoding='utf-8').read()
+          i=s.find('>Avax<')
+          j=s.rfind('<target ',0,i)
+          print('CHPROBE avax', s[j:j+3000])
+          PY
