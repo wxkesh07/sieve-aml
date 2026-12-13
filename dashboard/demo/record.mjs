@@ -104,7 +104,7 @@ async function walkthrough() {
     const b = await loc.boundingBox();
     if (b) await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 25 });
   };
-  const scrollTo = loc => loc.evaluate(el => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 76, behavior: 'smooth' }));
+  const scrollTo = loc => loc.evaluate(el => window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 112, behavior: 'smooth' }));
   const go = hash => page.evaluate(h => { window.scrollTo({ top: 0 }); location.hash = h; }, hash);
   const step = async (id, title, caption, fn) => {
     const s = { id, title, caption, at: at() };
@@ -136,7 +136,7 @@ async function walkthrough() {
   async function record() {
   await page.goto(site, { waitUntil: 'networkidle' });
   await page.waitForSelector('.watch-headline b');
-  await page.mouse.move(180, 330); // over the headline, where no map tooltip opens
+  await page.mouse.move(900, 22); // on the header, where no map tooltip opens
 
   await step('watch', 'Sanctions watch', 'The sanctions watch: the latest night\'s new listings, drawn from each authority to the countries they concern', async () => {
     // The site opens by drawing the latest night's listings as lines from each authority
@@ -306,20 +306,23 @@ async function walkthrough() {
   }
 }
 
-/** The GIF covers the opening map through the payment check, encoded coarser, then cut shorter, until it fits the budget. */
+/** The GIF covers the opening map through the payment check: cut shorter, then encoded coarser, until it fits the budget. */
 function makeGif(webm, steps) {
   const at = id => steps.find(s => s.id === id)?.at;
   const from = Math.round(Math.max(0, (at('watch') ?? 0) - 0.3) * 10) / 10;
-  const ends = [at('review'), at('dossier'), at('graph'), at('search')].filter(t => t > from);
+  const ends = [at('review'), at('dossier'), at('graph')].filter(t => t > from);
   if (!ends.length) ends.push(steps.at(-1).at);
   const file = path.join(stage, 'walkthrough.gif');
   let last = null;
-  for (const to of ends) {
-    for (const [width, fps, colors] of [[720, 8, 128], [640, 6, 96], [560, 5, 64], [480, 4, 48]]) {
-      ffmpeg(['-ss', String(from), '-t', String(to - from), '-i', webm, '-vf',
-        `fps=${fps},scale=${width}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=${colors}:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle`, file]);
-      last = { file: 'walkthrough.gif', bytes: fs.statSync(file).size, from, to, width, fps };
-      if (last.bytes <= GIF_BUDGET) return last;
+  // A sharp GIF that stops earlier reads better than a blurred one that runs to the end
+  for (const rungs of [[[720, 8, 128], [640, 6, 96]], [[560, 5, 64], [480, 4, 48]]]) {
+    for (const to of ends) {
+      for (const [width, fps, colors] of rungs) {
+        ffmpeg(['-ss', String(from), '-t', String(to - from), '-i', webm, '-vf',
+          `fps=${fps},scale=${width}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=${colors}:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle`, file]);
+        last = { file: 'walkthrough.gif', bytes: fs.statSync(file).size, from, to, width, fps };
+        if (last.bytes <= GIF_BUDGET) return last;
+      }
     }
   }
   return { ...last, overBudget: true };
