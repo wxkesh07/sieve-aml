@@ -35,7 +35,7 @@ Releases are not yet tagged; `main` is built and tested on every change and the 
 A recording of the [public site](#the-public-site) on the real lists: the sanctions watch map as it opens with the latest night's listings, a story and a country on it, screening a name, one profile combining a person's records across lists, that person's association graph and investigation dossier, a payment message check, the year in review, what changed overnight, enforcement actions, the data overview and a list's own page. It is kept in [`docs/demo/`](docs/demo/) and re-recorded by the Demo workflow when the site changes.
 
 <p align="center">
-  <img src="docs/demo/walkthrough.gif" alt="Walkthrough: the sanctions watch map, screening a name, one profile across lists, the association graph and a payment check" width="720">
+  <img src="docs/demo/walkthrough.gif" alt="Walkthrough: screening a name, one profile across lists, the association graph, the dossier and a payment check" width="720">
 </p>
 
 <p>

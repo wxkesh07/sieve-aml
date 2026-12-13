@@ -306,10 +306,13 @@ async function walkthrough() {
   }
 }
 
-/** The GIF covers the opening map through the payment check: cut shorter, then encoded coarser, until it fits the budget. */
+/**
+ * The GIF covers screening a name through the payment check (the map, which the README shows as its
+ * hero picture, is too detailed to fit a sharp GIF): cut shorter, then encoded coarser, until it fits the budget.
+ */
 function makeGif(webm, steps) {
   const at = id => steps.find(s => s.id === id)?.at;
-  const from = Math.round(Math.max(0, (at('watch') ?? 0) - 0.3) * 10) / 10;
+  const from = Math.round(Math.max(0, (at('search') ?? 0) - 0.3) * 10) / 10;
   const ends = [at('review'), at('dossier'), at('graph')].filter(t => t > from);
   if (!ends.length) ends.push(steps.at(-1).at);
   const file = path.join(stage, 'walkthrough.gif');
