@@ -1,0 +1,13 @@
+name: TEMP probe
+on:
+  push:
+    branches: [tmp-vessel-probe2-5uozsg]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -sSL --retry 3 'https://gels-avoirs.dgtresor.gouv.fr/ApiPublic/api/v1/publication/derniere-publication-fichier-json' -o fr.json
+          echo "FRPROBE natures"; jq -r '.. | objects | select(has("Nature")) | .Nature' fr.json | sort | uniq -c
+          echo "FRPROBE typechamps"; jq -r '.. | objects | select(has("TypeChamp")) | .TypeChamp' fr.json | sort | uniq -c
+          echo "FRPROBE avax"; jq -c '.. | objects | select(has("Nom")) | select(.Nom|test("^AVAX$";"i"))' fr.json | cut -c1-2500
