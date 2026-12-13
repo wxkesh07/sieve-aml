@@ -85,6 +85,10 @@ public final class FrTresorProvider extends AbstractListProvider {
         }
     }
 
+    /** How the register's identification of a ship begins: its flag state. */
+    private static final java.util.regex.Pattern FLAG_STATE = java.util.regex.Pattern.compile(
+            "\\s*(?:flag state|pavillon)\\b", java.util.regex.Pattern.CASE_INSENSITIVE);
+
     @SuppressWarnings("unchecked")
     private SanctionedEntity parseEntry(Map<String, Object> entry) {
         String id = stringVal(entry, "IdRegistre");
@@ -205,6 +209,12 @@ public final class FrTresorProvider extends AbstractListProvider {
 
         NameInfo primaryName = new NameInfo(
                 fullName, givenName, familyName, null, null, NameType.PRIMARY, null, null);
+
+        // The register lists a ship as a legal person; its identification states the flag
+        if (entityType == EntityType.ENTITY && identifiers.stream().anyMatch(
+                i -> FLAG_STATE.matcher(i.value()).lookingAt())) {
+            entityType = EntityType.VESSEL;
+        }
 
         return new SanctionedEntity(
                 "fr-" + id, entityType, ListSource.FR_TRESOR,
