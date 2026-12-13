@@ -43,7 +43,17 @@ class SimilarityDeduplicatorTest {
 
     @Test
     void shouldMergeRenamedVesselsWhenTheyShareAnImoNumber() {
-        SanctionedEntity ofac = vessel("ofac-1", "GOLDEN EAGLE", ListSource.OFAC_SDN, "9255684");
+        // OFAC writes the number inside its vessel registration identifier
+        SanctionedEntity ofac =
+                entity("ofac-1", "GOLDEN EAGLE", ListSource.OFAC_SDN, EntityType.VESSEL)
+                        .retyped(
+                                EntityType.VESSEL,
+                                List.of(
+                                        new Identifier(
+                                                IdentifierType.REGISTRATION_NUMBER,
+                                                "IMO 9255684",
+                                                null,
+                                                null)));
         SanctionedEntity uk = vessel("uk-1", "FIORA", ListSource.UK_HMT, "IMO 9255684");
         SanctionedEntity other = vessel("ca-1", "FIORA", ListSource.CA_CONSOLIDATED, "9000001");
 

@@ -34,8 +34,7 @@ class VesselTypesTest {
         assertThat(out)
                 .extracting(SanctionedEntity::entityType)
                 .containsExactly(EntityType.VESSEL, EntityType.VESSEL);
-        assertThat(out.get(1).identifiers())
-                .containsExactly(new Identifier(IdentifierType.IMO_NUMBER, "9058713", null, null));
+        assertThat(out.get(1).identifiers()).isEmpty();
         assertThat(out.get(0)).isSameAs(uk);
     }
 
@@ -55,23 +54,6 @@ class VesselTypesTest {
         List<SanctionedEntity> out = entities(VesselTypes.apply(sources(ship, owner)));
 
         assertThat(out.get(1)).isSameAs(owner);
-    }
-
-    @Test
-    void shouldGiveAVesselTheImoNumberItStatesOnlyInItsRemarks() {
-        SanctionedEntity au =
-                entity(
-                        "au-8830",
-                        ListSource.AU_DFAT,
-                        EntityType.VESSEL,
-                        "Avax",
-                        "IMO number 9058713",
-                        null);
-
-        List<SanctionedEntity> out = entities(VesselTypes.apply(sources(au)));
-
-        assertThat(out.get(0).identifiers())
-                .containsExactly(new Identifier(IdentifierType.IMO_NUMBER, "9058713", null, null));
     }
 
     @Test

@@ -7,6 +7,7 @@ import dev.sieve.core.dedup.EntityDeduplicator;
 import dev.sieve.core.model.EntityType;
 import dev.sieve.core.model.Identifier;
 import dev.sieve.core.model.IdentifierType;
+import dev.sieve.core.model.ImoNumbers;
 import dev.sieve.core.model.ListSource;
 import dev.sieve.core.model.NameInfo;
 import dev.sieve.core.model.SanctionedEntity;
@@ -1007,6 +1008,15 @@ public final class SimilarityDeduplicator implements EntityDeduplicator {
                     identifiers.add(
                             new IdentifierKey(
                                     identifier.type(), value, identifier.issuingCountry()));
+                }
+            }
+            if (type == EntityType.VESSEL) {
+                // Lists write a ship's IMO number in other identifiers, names or remarks too
+                for (String imo : ImoNumbers.of(entity)) {
+                    IdentifierKey key = new IdentifierKey(IdentifierType.IMO_NUMBER, imo, null);
+                    if (!identifiers.contains(key)) {
+                        identifiers.add(key);
+                    }
                 }
             }
 
