@@ -36,13 +36,17 @@ public final class VesselTypes {
 
     private static final Logger log = LoggerFactory.getLogger(VesselTypes.class);
 
-    /** An IMO number written out: {@code IMO 9058713}, {@code IMO: 9058713}, {@code IMO no. 9058713}. */
+    /**
+     * An IMO number written out: {@code IMO 9058713}, {@code IMO: 9058713}, {@code IMO no.
+     * 9058713}.
+     */
     private static final Pattern IMO_TEXT =
-            Pattern.compile("\\bIMO\\b[^0-9A-Za-z]{0,3}(?:n(?:o|umber)\\.?\\s*:?\\s*)?(\\d{7})\\b",
+            Pattern.compile(
+                    "\\bIMO\\b[^0-9A-Za-z]{0,3}(?:n(?:o|umber)\\.?\\s*:?\\s*)?(\\d{7})\\b",
                     Pattern.CASE_INSENSITIVE);
 
-    private static final Pattern SEVEN_DIGITS = Pattern.compile("(?:IMO)?\\s*(\\d{7})",
-            Pattern.CASE_INSENSITIVE);
+    private static final Pattern SEVEN_DIGITS =
+            Pattern.compile("(?:IMO)?\\s*(\\d{7})", Pattern.CASE_INSENSITIVE);
 
     private VesselTypes() {}
 
@@ -58,7 +62,8 @@ public final class VesselTypes {
             for (SanctionedEntity entity : source.entities()) {
                 if (entity.entityType() == EntityType.VESSEL) {
                     for (String imo : imoNumbers(entity)) {
-                        shipNames.computeIfAbsent(imo, k -> new LinkedHashSet<>())
+                        shipNames
+                                .computeIfAbsent(imo, k -> new LinkedHashSet<>())
                                 .addAll(names(entity));
                     }
                 }

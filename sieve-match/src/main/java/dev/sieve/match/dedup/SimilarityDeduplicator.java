@@ -569,16 +569,20 @@ public final class SimilarityDeduplicator implements EntityDeduplicator {
         }
 
         // An IMO number stays with a ship for life while its name changes with each owner, so
-        // two vessel records with one IMO number are one ship whatever they are called now
-        if (identifierMatch
-                && a.entityType() == EntityType.VESSEL
-                && b.entityType() == EntityType.VESSEL
-                && sharesIdentifier(profileA, profileB, IdentifierType.IMO_NUMBER)) {
-            double nameSim =
-                    bestNameSimilarity(profileA, profileB, 0.0, true, tokenSimilarities);
-            return new PairEvidence(
-                    Math.max(nameSim, config.mergeThreshold()) + config.identifierMatchWeight(),
-                    true);
+        // two vessel records with one IMO number are one ship whatever they are called now, and
+        // two vessel records with different IMO numbers are two ships, however alike their names
+        if (a.entityType() == EntityType.VESSEL && b.entityType() == EntityType.VESSEL) {
+            if (sharesIdentifier(profileA, profileB, IdentifierType.IMO_NUMBER)) {
+                double nameSim =
+                        bestNameSimilarity(profileA, profileB, 0.0, true, tokenSimilarities);
+                return new PairEvidence(
+                        Math.max(nameSim, config.mergeThreshold()) + config.identifierMatchWeight(),
+                        true);
+            }
+            if (hasIdentifier(profileA, IdentifierType.IMO_NUMBER)
+                    && hasIdentifier(profileB, IdentifierType.IMO_NUMBER)) {
+                return PairEvidence.NONE;
+            }
         }
 
         double required;
@@ -853,6 +857,15 @@ public final class SimilarityDeduplicator implements EntityDeduplicator {
                         && compatibleCountries(idA.country(), idB.country())) {
                     return true;
                 }
+            }
+        }
+        return false;
+    }
+
+    private static boolean hasIdentifier(Profile profile, IdentifierType type) {
+        for (IdentifierKey id : profile.identifiers()) {
+            if (id.type() == type) {
+                return true;
             }
         }
         return false;

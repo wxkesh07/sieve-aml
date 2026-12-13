@@ -621,7 +621,8 @@ public final class UkHmtProvider implements ListProvider {
      * 8027705} alone. The quoted part is the ship's name; the number is kept as an identifier.
      */
     private static final Pattern IMO_NAME =
-            Pattern.compile("IMO\\s*\\d{7}\\s*(?:\\(\\s*\"?(.*?)\"?\\s*\\))?", Pattern.CASE_INSENSITIVE);
+            Pattern.compile(
+                    "IMO\\s*\\d{7}\\s*(?:\\(\\s*\"?(.*?)\"?\\s*\\))?", Pattern.CASE_INSENSITIVE);
 
     /** A ship name without its {@code IMO 1234567 ("...")} wrapping, or null for a bare number. */
     static String bareShipName(String name) {
